@@ -2,6 +2,8 @@ import { Controller, Get, Param, NotFoundException,Post,Body,Query,BadRequestExc
 import { EventsService } from './events.service.js';
 import { Event } from './event.interface.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
+import { UseGuards } from '@nestjs/common';
+import { ApiKeyGuard } from '../common/api-key/api-key.guard.js';
 
 @Controller('events')
 export class EventsController {
@@ -90,8 +92,9 @@ findOneSession(
   return session;
 }
 @Post()
-create(@Body() eventData: CreateEventDto) {
-  return this.eventsService.create(eventData);
+@UseGuards(ApiKeyGuard)
+create(@Body() body: CreateEventDto) {
+  return this.eventsService.create(body);
 }
 
   

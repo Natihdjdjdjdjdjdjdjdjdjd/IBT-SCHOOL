@@ -7,6 +7,7 @@ export class EventsService {
     private events: Event[] = [
          {
       id: 1,
+      organizerId: 10,
       title: 'Campus Technology Fair',
       description: 'A technology exhibition for students.',
       location: 'Main Campus Hall',
@@ -16,6 +17,7 @@ export class EventsService {
     },
     {
       id: 2,
+      organizerId: 10,
       title: 'Business Innovation Day',
       description: 'Students present innovative business ideas.',
       location: 'Conference Hall',
@@ -25,6 +27,7 @@ export class EventsService {
     },
     {
       id: 3,
+      organizerId: 10,
       title: 'Web Development Workshop',
       description: 'A practical web development workshop.',
       location: 'Computer Lab',
@@ -34,6 +37,7 @@ export class EventsService {
     },
     {
       id: 4,
+      organizerId: 10,
       title: 'Student Sports Day',
       description: 'A day of student sports activities.',
       location: 'Sports Field',
@@ -42,7 +46,7 @@ export class EventsService {
       isPublished: false,
     },
     {
-      id: 5,
+      id: 5,organizerId: 10,
       title: 'Accounting Seminar',
       description: 'A seminar about modern accounting practices.',
       location: 'Room 101',

@@ -3,6 +3,7 @@ import { EventsController } from './events.controller.js';
 import { EventsService } from './events.service.js';
 import { vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
+import { Request } from 'express';
 
 describe('EventsController', () => {
   let controller: EventsController;
@@ -146,6 +147,7 @@ it('should create a new event', () => {
     eventDate: '2026-12-30',
     category: 'Technology',
     isPublished: true,
+    organizerId: 10,
   };
 
   const eventData = {
@@ -159,9 +161,26 @@ it('should create a new event', () => {
 
   mockEventsService.create.mockReturnValue(newEvent);
 
-  expect(controller.create(eventData)).toEqual(newEvent);
+ 
+const mockRequest = {
+  user: {
+    id: 10,
+    email: 'organizer@example.com',
+    roles: ['ORGANIZER'],
+  },
+} as Request & {
+  user: {
+    id: number;
+    email: string;
+    roles: string[];
+  };
+};
 
-  expect(mockEventsService.create).toHaveBeenCalledWith(eventData);
+expect(controller.create(eventData, mockRequest)).toEqual(newEvent);
+  expect(mockEventsService.create).toHaveBeenCalledWith({
+    ...eventData,
+    organizerId: 10,
+  });
 });
 it('should throw NotFoundException when session does not exist', () => {
   mockEventsService.findOne.mockReturnValue({

@@ -1,9 +1,12 @@
-import { Controller, Get, Param, NotFoundException,Post,Body,Query,BadRequestException, } from '@nestjs/common';
+import { Controller, Get, Param, NotFoundException,Post,Body,Query,BadRequestException,Req, } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { Event } from './event.interface.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { UseGuards } from '@nestjs/common';
-import { ApiKeyGuard } from '../common/api-key/api-key.guard.js';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { Request } from 'express';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
 
 @Controller('events')
 export class EventsController {
@@ -91,11 +94,25 @@ findOneSession(
 
   return session;
 }
-@Post()
-@UseGuards(ApiKeyGuard)
-create(@Body() body: CreateEventDto) {
-  return this.eventsService.create(body);
-}
 
+@Post()
+@UseGuards(JwtAuthGuard)
+@Roles('ADMIN', 'ORGANIZER')
+
+create(
+  @Body() body: CreateEventDto,
+  @Req() req: Request & {
+    user: {
+      id: number;
+      email: string;
+      roles: string[];
+    };
+  },
+) {
+  return this.eventsService.create({
+    ...body,
+    organizerId: req.user.id,
+  });
+}
   
 }

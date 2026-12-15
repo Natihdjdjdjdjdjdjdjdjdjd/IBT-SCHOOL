@@ -96,6 +96,7 @@ it('should return sessions for an event', () => {
   findSessionsByEventId: vi.fn(),
   findOneSession: vi.fn(),
   create: vi.fn(),
+  update: vi.fn(),
 };
 
   beforeEach(async () => {
@@ -197,6 +198,49 @@ it('should throw NotFoundException when session does not exist', () => {
 
   expect(() => controller.findOneSession('1', '999'))
     .toThrow(NotFoundException);
+});
+
+it('should update an event', () => {
+  const updateData = {
+    title: 'Updated Technology Fair',
+  };
+
+  const updatedEvent = {
+    id: 1,
+    title: 'Updated Technology Fair',
+    description: 'A technology event',
+    location: 'Main Hall',
+    eventDate: '2026-12-15',
+    category: 'Technology',
+    isPublished: true,
+    organizerId: 10,
+  };
+
+  const mockRequest = {
+    user: {
+      id: 10,
+      email: 'organizer@example.com',
+      roles: ['ORGANIZER'],
+    },
+  } as Request & {
+    user: {
+      id: number;
+      email: string;
+      roles: string[];
+    };
+  };
+
+  mockEventsService.update.mockReturnValue(updatedEvent);
+
+  expect(
+    controller.update(1, updateData, mockRequest),
+  ).toEqual(updatedEvent);
+
+  expect(mockEventsService.update).toHaveBeenCalledWith(
+    1,
+    updateData,
+    mockRequest.user,
+  );
 });
 
 

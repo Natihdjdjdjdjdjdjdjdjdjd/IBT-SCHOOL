@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable,  NotFoundException, ForbiddenException, } from '@nestjs/common';
 import { Event } from './event.interface.js';
 import { Session } from './session.interface.js';
+
 
 @Injectable()
 export class EventsService {
@@ -17,7 +18,7 @@ export class EventsService {
     },
     {
       id: 2,
-      organizerId: 10,
+      organizerId: 20,
       title: 'Business Innovation Day',
       description: 'Students present innovative business ideas.',
       location: 'Conference Hall',
@@ -186,6 +187,32 @@ create(eventData: Omit<Event, 'id'>): Event {
 
   this.events.push(newEvent);
   return newEvent;
+}
+update(
+  id: number,
+  updateData: Partial<Omit<Event, 'id' | 'organizerId'>>,
+  user: { id: number; roles: string[] },
+): Event {
+  const event = this.findOne(id);
+
+  if (!event) {
+    throw new NotFoundException('Event not found');
+  }
+
+  const isAdmin = user.roles.includes('ADMIN');
+  const isOrganizer = user.roles.includes('ORGANIZER');
+
+   if (!isAdmin && isOrganizer && event.organizerId !== user.id) {
+    throw new NotFoundException('Event not found');
+  }
+
+  if (!isAdmin && !isOrganizer) {
+    throw new ForbiddenException('You cannot update this event');
+  }
+
+  Object.assign(event, updateData);
+
+  return event;
 }
 
 }

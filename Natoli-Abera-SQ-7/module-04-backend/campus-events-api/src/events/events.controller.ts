@@ -1,4 +1,4 @@
-import { Controller, Get, Param, NotFoundException,Post,Body,Query,BadRequestException,Req, } from '@nestjs/common';
+import { Controller, Get, Param, NotFoundException,Post,Body,Query,BadRequestException,Req,Patch,ParseIntPipe, } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import { Event } from './event.interface.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
@@ -7,10 +7,28 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { Request } from 'express';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
+import { UpdateEventDto } from './dto/update-event.dto.js';
+
 
 @Controller('events')
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(private readonly eventsService: EventsService){}
+  @Patch(':id')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('ADMIN', 'ORGANIZER')
+update(
+  @Param('id', ParseIntPipe) id: number,
+  @Body() body: UpdateEventDto,
+  @Req() req: Request & {
+    user: {
+      id: number;
+      email: string;
+      roles: string[];
+    };
+  },
+) {
+  return this.eventsService.update(id, body, req.user);
+}
 
 @Get()
 findAll(
